@@ -1,0 +1,157 @@
+{% extends "base.html" %}
+
+{% block title %}{{ product.name }} | Bhagya Lakshmi Rice Stores{% endblock %}
+
+{% block extra_css %}
+<style>
+    .product-detail-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 60px;
+        margin: 40px 0;
+    }
+    .product-gallery {
+        background: white;
+        border-radius: 20px;
+        padding: 40px;
+        box-shadow: var(--shadow);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+    .product-gallery img {
+        max-width: 100%;
+        height: auto;
+    }
+    .qty-input {
+        display: flex;
+        align-items: center;
+        gap: 0;
+        border: 1px solid #ddd;
+        border-radius: 50px;
+        width: fit-content;
+        overflow: hidden;
+    }
+    .qty-btn {
+        width: 40px;
+        height: 40px;
+        border: none;
+        background: #f8f9fa;
+        cursor: pointer;
+        font-size: 1.2rem;
+        transition: var(--transition);
+    }
+    .qty-btn:hover {
+        background: #eee;
+    }
+    .qty-value {
+        width: 50px;
+        text-align: center;
+        border: none;
+        outline: none;
+        font-weight: 700;
+        background: white;
+    }
+    @media (max-width: 768px) {
+        .product-detail-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<section style="padding: 40px 0;">
+    <div class="container">
+        <div class="breadcrumb" style="margin-bottom: 20px; font-size: 0.9rem; color: var(--text-muted);">
+            <a href="/">Home</a> / <a href="/shop">Shop</a> / <span>{{ product.name }}</span>
+        </div>
+
+        <div class="product-detail-grid">
+            <div class="product-gallery">
+                <img src="{{ product.image_url }}" alt="{{ product.name }}" onerror="this.src='/static/images/categories.png'">
+            </div>
+
+            <div class="product-info-panel">
+                <span style="color: var(--primary-light); font-weight: 700; text-transform: uppercase; font-size: 0.9rem;">{{ product.category }}</span>
+                <h1 style="font-size: 3rem; margin: 10px 0 20px;">{{ product.name }}</h1>
+                
+                <div class="product-price" style="margin-bottom: 30px;">
+                    {% if product.sale_price %}
+                    <span style="font-size: 2.5rem; font-weight: 800; color: var(--primary-dark);">₹{{ product.sale_price }}</span>
+                    <span style="font-size: 1.5rem; text-decoration: line-through; color: var(--text-muted); margin-left: 15px;">₹{{ product.price }}</span>
+                    <span style="background: #FF4757; color: white; padding: 5px 12px; border-radius: 5px; font-weight: 700; margin-left: 15px; font-size: 0.9rem;">SAVE ₹{{ (product.price - product.sale_price)|int }}</span>
+                    {% else %}
+                    <span style="font-size: 2.5rem; font-weight: 800; color: var(--primary-dark);">₹{{ product.price }}</span>
+                    {% endif %}
+                    <span style="color: var(--text-muted); font-size: 1.1rem; margin-left: 5px;">/ {{ product.unit }}</span>
+                </div>
+
+                <p style="font-size: 1.1rem; color: #555; margin-bottom: 40px; line-height: 1.8;">
+                    {{ product.description }}
+                </p>
+
+                <div style="display: flex; flex-wrap: wrap; gap: 20px; align-items: center; margin-bottom: 40px;">
+                    <div class="qty-input">
+                        <button class="qty-btn" id="minus-btn"><i class="fas fa-minus"></i></button>
+                        <input type="number" value="1" min="1" id="qty-val" class="qty-value" readonly>
+                        <button class="qty-btn" id="plus-btn"><i class="fas fa-plus"></i></button>
+                    </div>
+                    
+                    <button class="btn btn-primary" id="add-btn" data-id="{{ product.id }}" style="padding: 15px 40px; font-size: 1.1rem;">
+                        <i class="fas fa-shopping-cart"></i> Add to Cart
+                    </button>
+                </div>
+
+                <div style="border-top: 1px solid #eee; padding-top: 30px;">
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+                        <div style="display: flex; align-items: center; gap: 10px;">
+                            <i class="fas fa-truck" style="color: var(--primary-color);"></i>
+                            <span style="font-size: 0.9rem;">Fast Delivery (1-2 Days)</span>
+                        </div>
+                        <div style="display: flex; align-items: center; gap: 10px;">
+                            <i class="fas fa-shield-halved" style="color: var(--primary-color);"></i>
+                            <span style="font-size: 0.9rem;">Quality Guaranteed</span>
+                        </div>
+                        <div style="display: flex; align-items: center; gap: 10px;">
+                            <i class="fas fa-rotate-left" style="color: var(--primary-color);"></i>
+                            <span style="font-size: 0.9rem;">Easy Replacement</span>
+                        </div>
+                        <div style="display: flex; align-items: center; gap: 10px;">
+                            <i class="fas fa-indian-rupee-sign" style="color: var(--primary-color);"></i>
+                            <span style="font-size: 0.9rem;">Cash on Delivery Available</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Related Products -->
+        <div style="margin-top: 100px;">
+            <h2 style="margin-bottom: 40px;">You Might Also Like</h2>
+            <div class="product-grid">
+                {% for p in related %}
+                <div class="product-card">
+                    <div class="product-image">
+                        <img src="{{ p.image_url }}" alt="{{ p.name }}" onerror="this.src='/static/images/categories.png'">
+                    </div>
+                    <div class="product-info">
+                        <span class="product-cat">{{ p.category }}</span>
+                        <h3 class="product-name"><a href="/product/{{ p.id }}">{{ p.name }}</a></h3>
+                        <div class="product-price">
+                            <span class="price-now">₹{{ p.sale_price or p.price }}</span>
+                            {% if p.sale_price %}<span class="price-old">₹{{ p.price }}</span>{% endif %}
+                        </div>
+                        <button class="btn btn-primary add-to-cart-btn" data-id="{{ p.id }}" style="width: 100%;">Add to Cart</button>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/product.js') }}"></script>
+{% endblock %}

@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Bhagya Lakshmi Rice Stores{% endblock %} — Smart Grocery Platform</title>
+    
+    <!-- SEO Meta Tags -->
+    <meta name="description" content="Bhagya Lakshmi Rice Stores - Premium Rice & Quality Groceries. 30+ years of trust. Shop online for the best rice, pulses, oils and more.">
+    
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+
+    <!-- Toast Notification Container -->
+    <div id="toast-container" style="position: fixed; top: 100px; right: 20px; z-index: 2000;"></div>
+
+    <header>
+        <div class="container">
+            <nav>
+                <a href="/" class="logo" id="main-logo">
+                    <i class="fas fa-leaf"></i> Bhagya<span>Lakshmi</span>
+                </a>
+                
+                <ul class="nav-links">
+                    <li><a href="/">Home</a></li>
+                    <li><a href="/shop">Shop</a></li>
+                    <li><a href="/subscriptions">Subscriptions</a></li>
+                    <li><a href="/#about">About Us</a></li>
+                </ul>
+                
+                <div class="nav-actions">
+                    <div class="search-bar" style="position: relative; display: none;">
+                        <input type="text" placeholder="Search..." style="padding: 8px 15px; border-radius: 20px; border: 1px solid #ddd;">
+                    </div>
+                    <a href="/cart" class="cart-icon" id="cart-btn">
+                        <i class="fas fa-shopping-basket"></i>
+                        <span class="cart-count" id="cart-count-badge">{{ cart_count }}</span>
+                    </a>
+                    <a href="/admin" class="btn btn-outline" style="padding: 8px 15px; font-size: 0.8rem;">Admin</a>
+                </div>
+            </nav>
+        </div>
+    </header>
+
+    <main>
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer>
+        <div class="container">
+            <div class="footer-grid">
+                <div class="footer-col">
+                    <a href="/" class="logo" style="color: #fff; margin-bottom: 20px;">
+                        <i class="fas fa-leaf"></i> Bhagya<span>Lakshmi</span>
+                    </a>
+                    <p style="opacity: 0.8; margin-bottom: 20px;">
+                        Providing premium quality rice and essential groceries for over 30 years. Quality you can trust, delivered to your doorstep.
+                    </p>
+                    <div class="social-links">
+                        <a href="#"><i class="fab fa-facebook-f"></i></a>
+                        <a href="#"><i class="fab fa-instagram"></i></a>
+                        <a href="#"><i class="fab fa-twitter"></i></a>
+                    </div>
+                </div>
+                
+                <div class="footer-col">
+                    <h4>Quick Links</h4>
+                    <ul class="footer-links">
+                        <li><a href="/">Home</a></li>
+                        <li><a href="/shop">Shop Products</a></li>
+                        <li><a href="/subscriptions">Monthly Plans</a></li>
+                        <li><a href="/admin">Admin Panel</a></li>
+                    </ul>
+                </div>
+                
+                <div class="footer-col">
+                    <h4>Categories</h4>
+                    <ul class="footer-links">
+                        <li><a href="/shop?category=Rice">Premium Rice</a></li>
+                        <li><a href="/shop?category=Pulses%20%26%20Lentils">Pulses & Lentils</a></li>
+                        <li><a href="/shop?category=Cooking%20Oils">Cooking Oils</a></li>
+                        <li><a href="/shop?category=Spices">Pure Spices</a></li>
+                    </ul>
+                </div>
+                
+                <div class="footer-col">
+                    <h4>Contact Us</h4>
+                    <ul class="footer-links">
+                        <li><i class="fas fa-map-marker-alt" style="margin-right: 10px; color: var(--accent-color);"></i> Main Market Road, India</li>
+                        <li><i class="fas fa-phone-alt" style="margin-right: 10px; color: var(--accent-color);"></i> +91 98765 43210</li>
+                        <li><i class="fas fa-envelope" style="margin-right: 10px; color: var(--accent-color);"></i> info@bhagyalakshmistore.com</li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div style="border-top: 1px solid rgba(255,255,255,0.1); padding-top: 30px; text-align: center; opacity: 0.6; font-size: 0.9rem;">
+                <p>&copy; 2024 Bhagya Lakshmi Rice Stores. All Rights Reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- WhatsApp Floating Button -->
+    <a href="https://wa.me/919876543210?text=Hi%20Bhagya%20Lakshmi%20Stores,%20I'd%20like%20to%20place%20an%20order." class="whatsapp-fab" target="_blank" id="whatsapp-btn">
+        <i class="fab fa-whatsapp"></i>
+    </a>
+
+    <!-- Shared JS -->
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+
+{% block title %}Order Confirmed | Bhagya Lakshmi Rice Stores{% endblock %}
+
+{% block content %}
+<section style="padding: 100px 0; text-align: center;">
+    <div class="container">
+        <div style="max-width: 600px; margin: 0 auto; background: white; padding: 60px; border-radius: 30px; box-shadow: var(--shadow);">
+            <div style="width: 100px; height: 100px; background: #f1f8f4; color: var(--primary-color); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 3rem; margin: 0 auto 30px;">
+                <i class="fas fa-check"></i>
+            </div>
+            
+            <h1 style="font-size: 2.5rem; margin-bottom: 10px;">Order Placed!</h1>
+            <p style="color: var(--text-muted); font-size: 1.1rem; margin-bottom: 40px;">
+                Thank you, <strong>{{ order.customer_name }}</strong>. Your order has been received and is being processed.
+            </p>
+
+            <div style="text-align: left; background: #f9f9f9; padding: 30px; border-radius: 15px; margin-bottom: 40px;">
+                <div style="display: flex; justify-content: space-between; margin-bottom: 15px;">
+                    <span style="color: var(--text-muted);">Order ID:</span>
+                    <span style="font-weight: 700;">#BLRS-{{ order.id }}</span>
+                </div>
+                <div style="display: flex; justify-content: space-between; margin-bottom: 15px;">
+                    <span style="color: var(--text-muted);">Total Amount:</span>
+                    <span style="font-weight: 700; color: var(--primary-dark);">₹{{ order.total }}</span>
+                </div>
+                <div style="display: flex; justify-content: space-between; margin-bottom: 15px;">
+                    <span style="color: var(--text-muted);">Payment Method:</span>
+                    <span style="font-weight: 700;">{{ order.payment_method }}</span>
+                </div>
+                <div style="display: flex; justify-content: space-between;">
+                    <span style="color: var(--text-muted);">Estimated Delivery:</span>
+                    <span style="font-weight: 700; color: #2ecc71;">24-48 Hours</span>
+                </div>
+            </div>
+
+            <p style="margin-bottom: 30px; font-size: 0.9rem; color: #555;">
+                We have sent a confirmation message to <strong>{{ order.phone }}</strong>. 
+                Our team will call you shortly to confirm the delivery time.
+            </p>
+
+            <div style="display: flex; gap: 15px; justify-content: center;">
+                <a href="/shop" class="btn btn-primary">Continue Shopping</a>
+                <a href="https://wa.me/919876543210?text=Hi,%20my%20Order%20ID%20is%20#BLRS-{{ order.id }}.%20Please%20confirm%20delivery%20status." class="btn btn-outline" target="_blank">
+                    <i class="fab fa-whatsapp"></i> Chat with Us
+                </a>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

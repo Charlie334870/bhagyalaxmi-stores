@@ -1,0 +1,162 @@
+{% extends "base.html" %}
+
+{% block title %}Your Shopping Cart | Bhagya Lakshmi Rice Stores{% endblock %}
+
+{% block extra_css %}
+<style>
+    .cart-layout {
+        display: grid;
+        grid-template-columns: 1fr 380px;
+        gap: 40px;
+        margin-top: 40px;
+    }
+    .cart-table {
+        background: white;
+        border-radius: 20px;
+        padding: 30px;
+        box-shadow: var(--shadow);
+    }
+    .cart-item {
+        display: grid;
+        grid-template-columns: 100px 1fr 150px 100px 40px;
+        align-items: center;
+        gap: 20px;
+        padding: 20px 0;
+        border-bottom: 1px solid #eee;
+    }
+    .cart-item:last-child {
+        border-bottom: none;
+    }
+    .checkout-form {
+        background: white;
+        padding: 30px;
+        border-radius: 20px;
+        box-shadow: var(--shadow);
+        height: fit-content;
+        position: sticky;
+        top: 100px;
+    }
+    .form-group {
+        margin-bottom: 20px;
+    }
+    .form-group label {
+        display: block;
+        margin-bottom: 8px;
+        font-weight: 600;
+        font-size: 0.9rem;
+    }
+    .form-group input, .form-group textarea {
+        width: 100%;
+        padding: 12px 15px;
+        border: 1px solid #ddd;
+        border-radius: 10px;
+        outline: none;
+        transition: var(--transition);
+    }
+    .form-group input:focus, .form-group textarea:focus {
+        border-color: var(--primary-color);
+    }
+    .summary-row {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 15px;
+    }
+    @media (max-width: 992px) {
+        .cart-layout {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<section style="padding: 40px 0;">
+    <div class="container">
+        <h1 style="margin-bottom: 10px;">Shopping Cart</h1>
+        <p style="color: var(--text-muted); margin-bottom: 40px;">Review your items and proceed to checkout</p>
+
+        <div id="empty-cart" style="display: none; text-align: center; padding: 100px 0;">
+            <i class="fas fa-shopping-basket" style="font-size: 5rem; color: #ddd; margin-bottom: 30px;"></i>
+            <h2>Your cart is empty</h2>
+            <p style="color: var(--text-muted); margin-bottom: 30px;">Add some healthy groceries to your kitchen today!</p>
+            <a href="/shop" class="btn btn-primary">Go to Shop</a>
+        </div>
+
+        <div id="cart-content" class="cart-layout">
+            <!-- Left Side: Items -->
+            <div class="cart-table">
+                <div style="display: grid; grid-template-columns: 100px 1fr 150px 100px 40px; gap: 20px; padding-bottom: 15px; border-bottom: 2px solid #f8f9fa; font-weight: 700; color: var(--primary-dark);">
+                    <span>Product</span>
+                    <span>Description</span>
+                    <span>Quantity</span>
+                    <span>Total</span>
+                    <span></span>
+                </div>
+                
+                <div id="cart-items-list">
+                    <!-- Items loaded via JS -->
+                </div>
+            </div>
+
+            <!-- Right Side: Summary & Checkout -->
+            <div class="checkout-panel">
+                <div class="checkout-form">
+                    <h3 style="margin-bottom: 25px;">Order Summary</h3>
+                    
+                    <div class="summary-row">
+                        <span>Subtotal</span>
+                        <span id="subtotal">₹0.00</span>
+                    </div>
+                    <div class="summary-row">
+                        <span>Delivery Fee</span>
+                        <span id="delivery-fee">₹50.00</span>
+                    </div>
+                    <div class="summary-row" style="border-top: 1px solid #eee; padding-top: 15px; margin-top: 15px; font-weight: 800; font-size: 1.25rem; color: var(--primary-dark);">
+                        <span>Total</span>
+                        <span id="grand-total">₹0.00</span>
+                    </div>
+
+                    <div style="margin: 30px 0; padding: 15px; background: #f0f7f3; border-radius: 10px; border: 1px dashed var(--primary-light);">
+                        <p style="font-size: 0.8rem; color: var(--primary-dark); text-align: center;">
+                            <i class="fas fa-truck" style="margin-right: 5px;"></i> Free delivery on orders above ₹500
+                        </p>
+                    </div>
+
+                    <h3 style="margin: 30px 0 20px;">Shipping Details</h3>
+                    <form id="checkout-form">
+                        <div class="form-group">
+                            <label>Full Name</label>
+                            <input type="text" id="cust-name" required placeholder="Enter your name">
+                        </div>
+                        <div class="form-group">
+                            <label>Phone Number</label>
+                            <input type="tel" id="cust-phone" required placeholder="Enter 10-digit number">
+                        </div>
+                        <div class="form-group">
+                            <label>Delivery Address</label>
+                            <textarea id="cust-address" rows="3" required placeholder="Full address with landmark"></textarea>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label>Payment Method</label>
+                            <div style="padding: 12px; border: 1px solid var(--primary-light); background: #f0f7f3; border-radius: 10px; display: flex; align-items: center; gap: 10px;">
+                                <i class="fas fa-money-bill-wave" style="color: var(--primary-color);"></i>
+                                <span style="font-weight: 600; font-size: 0.9rem;">Cash on Delivery (COD)</span>
+                            </div>
+                            <p style="font-size: 0.75rem; color: var(--text-muted); margin-top: 5px;">Online payment coming soon!</p>
+                        </div>
+
+                        <button type="submit" id="place-order-btn" class="btn btn-accent" style="width: 100%; padding: 15px; font-size: 1.1rem; margin-top: 20px;">
+                            Place Order (COD)
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/cart.js') }}"></script>
+{% endblock %}

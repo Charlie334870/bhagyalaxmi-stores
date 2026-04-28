@@ -1,0 +1,136 @@
+{% extends "base.html" %}
+
+{% block title %}Shop Products | Bhagya Lakshmi Rice Stores{% endblock %}
+
+{% block extra_css %}
+<style>
+    .shop-layout {
+        display: grid;
+        grid-template-columns: 280px 1fr;
+        gap: 40px;
+        margin-top: 40px;
+    }
+    .filter-section {
+        background: white;
+        padding: 30px;
+        border-radius: var(--border-radius);
+        box-shadow: var(--shadow);
+        height: fit-content;
+        position: sticky;
+        top: 100px;
+    }
+    .filter-group {
+        margin-bottom: 30px;
+    }
+    .filter-group h4 {
+        margin-bottom: 15px;
+        padding-bottom: 10px;
+        border-bottom: 1px solid #eee;
+    }
+    .filter-option {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 10px;
+        cursor: pointer;
+    }
+    .filter-option input {
+        width: 18px;
+        height: 18px;
+        accent-color: var(--primary-color);
+    }
+    .shop-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 30px;
+    }
+    @media (max-width: 992px) {
+        .shop-layout {
+            grid-template-columns: 1fr;
+        }
+        .filter-section {
+            display: none; /* Mobile filter logic needed or modal */
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<section style="padding: 40px 0;">
+    <div class="container">
+        <div class="breadcrumb" style="margin-bottom: 20px; font-size: 0.9rem; color: var(--text-muted);">
+            <a href="/">Home</a> / <span>Shop</span>
+        </div>
+
+        <div class="shop-layout">
+            <!-- Sidebar Filters -->
+            <aside class="filter-section">
+                <div class="filter-group">
+                    <h4>Categories</h4>
+                    {% for cat in categories %}
+                    <label class="filter-option">
+                        <input type="checkbox" class="category-filter" value="{{ cat }}">
+                        <span>{{ cat }}</span>
+                    </label>
+                    {% endfor %}
+                </div>
+
+                <div class="filter-group">
+                    <h4>Price Range</h4>
+                    <div style="display: flex; gap: 10px; align-items: center;">
+                        <input type="number" id="min-price" placeholder="Min" style="width: 80px; padding: 8px; border: 1px solid #ddd; border-radius: 5px;">
+                        <span>-</span>
+                        <input type="number" id="max-price" placeholder="Max" style="width: 80px; padding: 8px; border: 1px solid #ddd; border-radius: 5px;">
+                    </div>
+                </div>
+
+                <div class="filter-group">
+                    <h4>Availability</h4>
+                    <label class="filter-option">
+                        <input type="checkbox" id="stock-filter">
+                        <span>In Stock Only</span>
+                    </label>
+                </div>
+
+                <button id="apply-filters" class="btn btn-primary" style="width: 100%;">Apply Filters</button>
+                <button id="reset-filters" class="btn btn-outline" style="width: 100%; margin-top: 10px;">Reset All</button>
+            </aside>
+
+            <!-- Main Shop Content -->
+            <div class="shop-content">
+                <div class="shop-header">
+                    <h2 id="results-title">All Products</h2>
+                    <div style="display: flex; align-items: center; gap: 15px;">
+                        <span style="color: var(--text-muted);">Sort By:</span>
+                        <select id="sort-select" style="padding: 10px; border-radius: 8px; border: 1px solid #ddd; outline: none;">
+                            <option value="newest">Newest First</option>
+                            <option value="price_low">Price: Low to High</option>
+                            <option value="price_high">Price: High to Low</option>
+                            <option value="name">Name: A to Z</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div id="product-list" class="product-grid">
+                    <!-- Products will be loaded here via JS -->
+                    <div style="grid-column: 1/-1; text-align: center; padding: 100px;">
+                        <i class="fas fa-spinner fa-spin" style="font-size: 3rem; color: var(--primary-color);"></i>
+                        <p style="margin-top: 20px;">Loading your groceries...</p>
+                    </div>
+                </div>
+                
+                <div id="no-results" style="display: none; text-align: center; padding: 80px;">
+                    <i class="fas fa-search" style="font-size: 4rem; color: #ddd; margin-bottom: 20px;"></i>
+                    <h3>No products found</h3>
+                    <p style="color: var(--text-muted);">Try adjusting your filters or search terms.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/shop.js') }}"></script>
+{% endblock %}

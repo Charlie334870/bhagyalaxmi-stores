@@ -1,0 +1,269 @@
+{% extends "base.html" %}
+
+{% block title %}Admin Dashboard | Bhagya Lakshmi Rice Stores{% endblock %}
+
+{% block extra_css %}
+<style>
+    .admin-layout {
+        display: grid;
+        grid-template-columns: 240px 1fr;
+        gap: 40px;
+        margin-top: 40px;
+    }
+    .admin-sidebar {
+        background: white;
+        border-radius: 20px;
+        padding: 30px;
+        box-shadow: var(--shadow);
+        height: fit-content;
+    }
+    .admin-nav-item {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 12px 15px;
+        border-radius: 10px;
+        cursor: pointer;
+        transition: var(--transition);
+        margin-bottom: 10px;
+        font-weight: 600;
+        color: var(--text-muted);
+    }
+    .admin-nav-item:hover {
+        background: #f8f9fa;
+        color: var(--primary-color);
+    }
+    .admin-nav-item.active {
+        background: var(--primary-color);
+        color: white;
+    }
+    .admin-card {
+        background: white;
+        border-radius: 20px;
+        padding: 40px;
+        box-shadow: var(--shadow);
+    }
+    .admin-table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 20px;
+    }
+    .admin-table th {
+        text-align: left;
+        padding: 15px;
+        background: #f8f9fa;
+        font-weight: 700;
+        color: var(--primary-dark);
+    }
+    .admin-table td {
+        padding: 15px;
+        border-bottom: 1px solid #eee;
+    }
+    .status-badge {
+        padding: 4px 10px;
+        border-radius: 50px;
+        font-size: 0.75rem;
+        font-weight: 700;
+    }
+    .status-pending { background: #fff5e6; color: #ff9800; }
+    .status-shipped { background: #e6f7ff; color: #1890ff; }
+    .status-delivered { background: #f6ffed; color: #52c41a; }
+    
+    /* Modal styles */
+    .modal {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0,0,0,0.5);
+        z-index: 2000;
+        align-items: center;
+        justify-content: center;
+    }
+    .modal-content {
+        background: white;
+        padding: 40px;
+        border-radius: 20px;
+        width: 100%;
+        max-width: 600px;
+        max-height: 90vh;
+        overflow-y: auto;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<section style="padding: 40px 0;">
+    <div class="container">
+        <h1>Admin Dashboard</h1>
+        
+        <div class="admin-layout">
+            <aside class="admin-sidebar">
+                <div class="admin-nav-item active" data-tab="orders">
+                    <i class="fas fa-shopping-bag"></i> Orders
+                </div>
+                <div class="admin-nav-item" data-tab="products">
+                    <i class="fas fa-boxes-stacked"></i> Products
+                </div>
+                <div class="admin-nav-item" data-tab="analytics">
+                    <i class="fas fa-chart-line"></i> Analytics
+                </div>
+            </aside>
+
+            <div class="admin-main">
+                <!-- Orders Tab -->
+                <div id="orders-tab" class="admin-card">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px;">
+                        <h2>Recent Orders</h2>
+                        <button id="refresh-orders" class="btn btn-outline" style="padding: 8px 15px;"><i class="fas fa-sync"></i> Refresh</button>
+                    </div>
+                    
+                    <div style="overflow-x: auto;">
+                        <table class="admin-table">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Customer</th>
+                                    <th>Phone</th>
+                                    <th>Total</th>
+                                    <th>Status</th>
+                                    <th>Date</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="orders-tbody">
+                                <!-- Loaded via JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Products Tab -->
+                <div id="products-tab" class="admin-card" style="display: none;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px;">
+                        <h2>Manage Products</h2>
+                        <button id="add-product-btn" class="btn btn-primary"><i class="fas fa-plus"></i> Add Product</button>
+                    </div>
+                    
+                    <div style="overflow-x: auto;">
+                        <table class="admin-table">
+                            <thead>
+                                <tr>
+                                    <th>Product</th>
+                                    <th>Category</th>
+                                    <th>Price</th>
+                                    <th>Stock</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="products-tbody">
+                                <!-- Loaded via JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Analytics Tab -->
+                <div id="analytics-tab" class="admin-card" style="display: none;">
+                    <h2>Business Insights</h2>
+                    <p style="color: var(--text-muted); margin-bottom: 40px;">Real-time performance metrics</p>
+                    
+                    <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 30px;">
+                        <div style="background: #f8f9fa; padding: 30px; border-radius: 15px;">
+                            <h4 style="margin-bottom: 20px;">Top Selling Products</h4>
+                            <div id="top-products-chart">
+                                <!-- Visualized via CSS bars -->
+                            </div>
+                        </div>
+                        <div style="background: #f8f9fa; padding: 30px; border-radius: 15px;">
+                            <h4 style="margin-bottom: 20px;">Monthly Revenue</h4>
+                            <div style="text-align: center; padding: 40px 0;">
+                                <h1 id="total-revenue" style="font-size: 3rem; color: var(--primary-color);">₹0</h1>
+                                <p style="color: var(--text-muted);">Total Sales Volume</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Add/Edit Product Modal -->
+<div id="product-modal" class="modal">
+    <div class="modal-content">
+        <h2 id="modal-title" style="margin-bottom: 25px;">Add New Product</h2>
+        <form id="product-form">
+            <input type="hidden" id="edit-product-id">
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+                <div class="form-group" style="grid-column: 1 / -1;">
+                    <label>Product Name</label>
+                    <input type="text" id="prod-name" required placeholder="e.g. Premium Basmati Rice">
+                </div>
+                <div class="form-group">
+                    <label>Category</label>
+                    <select id="prod-cat" style="width: 100%; padding: 12px; border-radius: 10px; border: 1px solid #ddd;">
+                        <option value="Rice">Rice</option>
+                        <option value="Pulses & Lentils">Pulses & Lentils</option>
+                        <option value="Cooking Oils">Cooking Oils</option>
+                        <option value="Spices">Spices</option>
+                        <option value="Atta & Flour">Atta & Flour</option>
+                        <option value="Sugar & Jaggery">Sugar & Jaggery</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Unit (e.g. kg, L, 500g)</label>
+                    <input type="text" id="prod-unit" required placeholder="kg">
+                </div>
+                <div class="form-group">
+                    <label>Regular Price (₹)</label>
+                    <input type="number" id="prod-price" required step="0.01">
+                </div>
+                <div class="form-group">
+                    <label>Sale Price (₹) - Optional</label>
+                    <input type="number" id="prod-sale-price" step="0.01">
+                </div>
+                <div class="form-group">
+                    <label>Stock Quantity</label>
+                    <input type="number" id="prod-stock" required value="100">
+                </div>
+                <div class="form-group">
+                    <label>Featured Product?</label>
+                    <div style="display: flex; align-items: center; gap: 10px; height: 45px;">
+                        <input type="checkbox" id="prod-featured" style="width: 20px; height: 20px;">
+                        <span>Yes, show on home page</span>
+                    </div>
+                </div>
+                <div class="form-group" style="grid-column: 1 / -1;">
+                    <label>Description</label>
+                    <textarea id="prod-desc" rows="3" placeholder="Brief details about the product"></textarea>
+                </div>
+            </div>
+            
+            <div style="display: flex; gap: 15px; margin-top: 30px;">
+                <button type="submit" class="btn btn-primary" style="flex: 2;">Save Product</button>
+                <button type="button" id="close-modal" class="btn btn-outline" style="flex: 1;">Cancel</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Order Detail Modal -->
+<div id="order-modal" class="modal">
+    <div class="modal-content" style="max-width: 500px;">
+        <h2 style="margin-bottom: 25px;">Order Details</h2>
+        <div id="order-details-content">
+            <!-- Loaded via JS -->
+        </div>
+        <div style="margin-top: 30px;">
+            <button id="close-order-modal" class="btn btn-primary" style="width: 100%;">Close</button>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/admin.js') }}"></script>
+{% endblock %}
